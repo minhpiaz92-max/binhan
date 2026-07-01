@@ -32,7 +32,7 @@ function createFloatingZaloCTA() {
 
     const zaloBtn = document.createElement("a");
     zaloBtn.id = "floating-zalo-btn";
-    zaloBtn.href = "https://zalo.me/g/nhom_tieu_dung_binh_an";
+    zaloBtn.href = "https://zalo.me/0345697271";
     zaloBtn.target = "_blank";
     zaloBtn.innerHTML = `
         <span style="font-size: 20px; margin-right: 8px;">💬</span>
