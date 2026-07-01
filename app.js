@@ -49,7 +49,7 @@ function createFloatingZaloCTA() {
         padding: "12px 20px",
         borderRadius: "50px",
         fontWeight: "700",
-        fontFamily: "'Outfit', sans-serif",
+        fontFamily: "'Lexend', sans-serif",
         fontSize: "14px",
         boxShadow: "0 4px 16px rgba(229, 169, 59, 0.4)",
         zIndex: "9999",
@@ -119,7 +119,7 @@ function injectDynamicBanner() {
         const banner = document.createElement("div");
         banner.className = "dynamic-banner";
         banner.innerHTML = `
-            <h4 style="font-family: 'Outfit', sans-serif; color: #E5A93B; margin-bottom: 8px; font-size: 16px;">
+            <h4 style="font-family: 'Lexend', sans-serif; color: #E5A93B; margin-bottom: 8px; font-size: 16px;">
                 🎁 Quà Tặng Độc Quyền Cho Độc Giả
             </h4>
             <p style="font-size: 13px; color: #94A89D; margin-bottom: 15px;">
@@ -132,5 +132,101 @@ function injectDynamicBanner() {
         
         // Insert banner after the 2nd paragraph
         paragraphs[1].after(banner);
+    }
+}
+
+// 5. Handling Storytelling Landing Page lead capture and Zalo redirection
+document.addEventListener("DOMContentLoaded", function() {
+    setupLandingPageForm();
+});
+
+function setupLandingPageForm() {
+    const landingForm = document.getElementById("landing-sales-form");
+    if (!landingForm) return;
+
+    landingForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+        
+        const nameInput = landingForm.querySelector("input[name='fullname']");
+        const phoneInput = landingForm.querySelector("input[name='phone']");
+        const emailInput = landingForm.querySelector("input[name='email']");
+        
+        const name = nameInput ? nameInput.value.trim() : "";
+        const phone = phoneInput ? phoneInput.value.trim() : "";
+        const email = emailInput ? emailInput.value.trim() : "";
+
+        // Basic validation
+        if (name.split(" ").length < 2) {
+            alert("Vui lòng nhập đầy đủ Họ và Tên của bạn.");
+            if (nameInput) nameInput.focus();
+            return;
+        }
+        if (phone.length < 10) {
+            alert("Vui lòng nhập số điện thoại hợp lệ.");
+            if (phoneInput) phoneInput.focus();
+            return;
+        }
+
+        // 1. Save Lead to LocalStorage (Growth Hack for Static Sites)
+        saveLeadLocally({ name, phone, email, date: new Date().toLocaleString() });
+
+        // 2. Visual confirmation & redirect trigger
+        const submitBtn = landingForm.querySelector(".form-btn");
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerText = "ĐANG KẾT NỐI ZALO...";
+        }
+
+        // Show a brief modal/alert and then redirect
+        alert("🎉 Đăng ký thành công! Hệ thống đang chuyển hướng bạn sang Zalo cá nhân của Người Bảo Trợ để gửi tặng cẩm nang Ohsawa. Vui lòng kết nối Zalo!");
+        
+        // Redirect to personal Zalo chat
+        window.location.href = "https://zalo.me/0345697271";
+    });
+}
+
+function saveLeadLocally(leadData) {
+    try {
+        let leads = JSON.parse(localStorage.getItem("binhan_leads")) || [];
+        leads.push(leadData);
+        localStorage.setItem("binhan_leads", JSON.stringify(leads));
+        console.log("Lead saved locally:", leadData);
+    } catch (e) {
+        console.error("Error saving lead locally:", e);
+    }
+}
+
+// Hidden feature: Press Ctrl+Shift+L on any page of the blog to download the leads CSV
+document.addEventListener("keydown", function(e) {
+    if (e.ctrlKey && e.shiftKey && e.key === "L") {
+        e.preventDefault();
+        downloadLeadsCSV();
+    }
+});
+
+function downloadLeadsCSV() {
+    try {
+        const leads = JSON.parse(localStorage.getItem("binhan_leads")) || [];
+        if (leads.length === 0) {
+            alert("Chưa có danh sách khách hàng đăng ký nào được lưu trữ!");
+            return;
+        }
+
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; // UTF-8 BOM
+        csvContent += "Thời gian,Họ Tên,Số Điện Thoại,Email\n";
+        
+        leads.forEach(function(lead) {
+            csvContent += `"${lead.date}","${lead.name}","${lead.phone}","${lead.email}"\n`;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `binhan_leads_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } catch (e) {
+        alert("Có lỗi xảy ra khi tải danh sách khách hàng!");
     }
 }
